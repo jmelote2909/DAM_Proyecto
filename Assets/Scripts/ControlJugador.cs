@@ -136,6 +136,9 @@ public class ControlJugador : MonoBehaviour
     private void OnCollisionEnter(Collision collision)
     {
         if (collision.gameObject.CompareTag("Suelo"))
+        {
             enSuelo = true;
+            Debug.Log("El personaje ha tocado el suelo");
+        }
     }
 }
