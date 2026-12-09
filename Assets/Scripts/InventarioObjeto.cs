@@ -21,6 +21,7 @@ public class InventarioObjeto : MonoBehaviour
         return kilosAñadidos;
     }
 
+    
     public int ExtraerKilos(int cantidad)
     {
         int kilosExtraidos = Mathf.Min(cantidad, kilosActuales);
