@@ -12,6 +12,8 @@ public class ControlJugador : MonoBehaviour
     [Header("Recolección de Aceituna")]
     public int kilosPorGolpe = 14;
     public float distanciaGolpe = 5.5f;
+    public float anguloVision = 45f; // Medio ángulo del cono de interacción alrededor de donde mira la cámara
+    public bool mostrarGuiaVision = true; // Dibuja el cono y el alcance (Scene, o Game con Gizmos activado)
     public float tiempoEntreGolpes = 1.5f; // Duración de tu animación de golpe
     public int inventarioKilos = 0;
     public int capacidadBase = 100; // Kilos que puede llevar el jugador sin mejoras
@@ -159,37 +161,136 @@ public class ControlJugador : MonoBehaviour
             return;
         }
 
-        //Debug.Log($"[GolpearOlivo] Buscando olivos a distancia {distanciaGolpe}");
-        Collider[] objetosCercanos = Physics.OverlapSphere(transform.position, distanciaGolpe);
-        //Debug.Log($"[GolpearOlivo] Encontrados {objetosCercanos.Length} objetos cercanos");
+        // Buscar el olivo más centrado en la dirección de la cámara
+        Olivo mejorOlivo = null;
+        float mejorAngulo = float.MaxValue;
 
+        Collider[] objetosCercanos = Physics.OverlapSphere(transform.position, distanciaGolpe);
         foreach (Collider col in objetosCercanos)
         {
-            //Debug.Log($"[GolpearOlivo] Objeto encontrado: {col.gameObject.name}, Tag: {col.tag}");
-
             // Solo procesar objetos con tag "Arbol"
             if (!col.CompareTag("Arbol"))
-            {
-                //Debug.Log($"[GolpearOlivo] {col.gameObject.name} no es un árbol, saltando...");
                 continue;
-            }
 
             // Buscar el script Olivo en el mismo GameObject o en el padre
             Olivo olivo = col.GetComponent<Olivo>();
             if (olivo == null)
                 olivo = col.GetComponentInParent<Olivo>();
+            if (olivo == null)
+                continue;
 
-            if (olivo != null)
+            if (EstaEnVision(col, out float angulo) && angulo < mejorAngulo)
             {
-                //Debug.Log($"[GolpearOlivo] ¡Golpeando olivo: {olivo.nombreOlivo}!");
-                int recolectado = olivo.RecibirGolpe(Mathf.Min(KilosPorGolpeReal, espacioLibre));
-                inventarioKilos += recolectado;
-                ultimoOlivoGolpeado = olivo;
-                //Debug.Log($"[GolpearOlivo] Recolectados {recolectado} kilos. Total: {inventarioKilos} kg");
-                ActualizarTexto();
-                break;
+                mejorAngulo = angulo;
+                mejorOlivo = olivo;
             }
         }
+
+        if (mejorOlivo != null)
+        {
+            int recolectado = mejorOlivo.RecibirGolpe(Mathf.Min(KilosPorGolpeReal, espacioLibre));
+            inventarioKilos += recolectado;
+            ultimoOlivoGolpeado = mejorOlivo;
+            ActualizarTexto();
+        }
+    }
+
+    // Dirección horizontal hacia donde mira la cámara
+    Vector3 DireccionVision(Transform cam)
+    {
+        Vector3 dir = cam.forward;
+        dir.y = 0f;
+        if (dir.sqrMagnitude < 0.0001f)
+            dir = transform.forward; // Cámara mirando justo arriba o abajo
+        return dir.normalized;
+    }
+
+    // Guía visual: cono de detección desde el jugador (verde = centro, amarillo = límites) y alcance (cian)
+    void OnDrawGizmos()
+    {
+        if (!mostrarGuiaVision) return;
+
+        Transform cam = camaraTransform != null ? camaraTransform : (Camera.main != null ? Camera.main.transform : null);
+        if (cam == null) return;
+
+        // Se dibuja a la altura de los pies del jugador: la detección solo mide el ángulo horizontal
+        float altura = transform.position.y + 0.1f;
+        Vector3 centroJugador = new Vector3(transform.position.x, altura, transform.position.z);
+        Vector3 inicio = centroJugador;
+
+        Vector3 dir = DireccionVision(cam);
+        float largo = distanciaGolpe;
+
+        Gizmos.color = Color.green;
+        Gizmos.DrawLine(inicio, inicio + dir * largo);
+
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawLine(inicio, inicio + Quaternion.Euler(0f, -anguloVision, 0f) * dir * largo);
+        Gizmos.DrawLine(inicio, inicio + Quaternion.Euler(0f, anguloVision, 0f) * dir * largo);
+
+        // Alcance máximo, medido desde el jugador
+        Gizmos.color = Color.cyan;
+        const int segmentos = 48;
+        Vector3 anterior = centroJugador + new Vector3(distanciaGolpe, 0f, 0f);
+        for (int i = 1; i <= segmentos; i++)
+        {
+            float a = i * Mathf.PI * 2f / segmentos;
+            Vector3 siguiente = centroJugador + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * distanciaGolpe;
+            Gizmos.DrawLine(anterior, siguiente);
+            anterior = siguiente;
+        }
+    }
+
+    // ¿Está el collider dentro del cono de visión de la cámara? Devuelve el ángulo (0 = justo en el centro).
+    // El ángulo y el alcance (distanciaGolpe) se miden desde el jugador; la cámara solo marca la dirección.
+    // Solo cuenta la dirección horizontal: mirar arriba o abajo no cambia nada.
+    bool EstaEnVision(Collider col, out float angulo)
+    {
+        angulo = 0f;
+
+        Vector3 dirCamara = DireccionVision(camaraTransform);
+
+        // Punto del collider más cercano al jugador (así los objetos grandes se detectan bien)
+        Vector3 origen = transform.position;
+        Vector3 punto;
+        bool sinClosestPoint = col is TerrainCollider || (col is MeshCollider mc && !mc.convex);
+        punto = sinClosestPoint ? col.bounds.ClosestPoint(origen) : col.ClosestPoint(origen);
+
+        Vector3 haciaObjeto = punto - origen;
+        haciaObjeto.y = 0f;
+        if (haciaObjeto.sqrMagnitude < 0.0001f)
+            return true; // El jugador está pegado o dentro del collider
+
+        angulo = Vector3.Angle(dirCamara, haciaObjeto);
+        return angulo <= anguloVision;
+    }
+
+    // Objeto con tag "Inventario" más centrado en la dirección de la cámara (o null)
+    InventarioObjeto BuscarInventarioEnVision()
+    {
+        InventarioObjeto mejor = null;
+        float mejorAngulo = float.MaxValue;
+
+        Collider[] objetosCercanos = Physics.OverlapSphere(transform.position, distanciaGolpe);
+        foreach (Collider col in objetosCercanos)
+        {
+            if (!col.CompareTag("Inventario"))
+                continue;
+
+            InventarioObjeto inventario = col.GetComponent<InventarioObjeto>();
+            if (inventario == null)
+                inventario = col.GetComponentInParent<InventarioObjeto>();
+            if (inventario == null)
+                continue;
+
+            if (EstaEnVision(col, out float angulo) && angulo < mejorAngulo)
+            {
+                mejorAngulo = angulo;
+                mejor = inventario;
+            }
+        }
+
+        return mejor;
     }
 
     public void ActualizarTexto()
@@ -224,37 +325,25 @@ public class ControlJugador : MonoBehaviour
 
     void TransferirInventario()
     {
-        Collider[] objetosCercanos = Physics.OverlapSphere(transform.position, distanciaGolpe);
+        InventarioObjeto inventario = BuscarInventarioEnVision();
+        if (inventario == null)
+            return;
 
-        foreach (Collider col in objetosCercanos)
+        if (inventarioKilos <= 0)
         {
-            // Solo procesar objetos con tag "Inventario"
-            if (!col.CompareTag("Inventario"))
-                continue;
-
-            // Buscar el script InventarioObjeto
-            InventarioObjeto inventario = col.GetComponent<InventarioObjeto>();
-            if (inventario == null)
-                inventario = col.GetComponentInParent<InventarioObjeto>();
-
-            if (inventario != null && inventarioKilos > 0)
-            {
-                // Transferir todos los kilos del jugador al objeto inventario
-                int kilosTransferidos = inventario.RecibirKilos(inventarioKilos);
-                inventarioKilos -= kilosTransferidos;
-
-                Debug.Log($"[Inventario] Transferencia: +{kilosTransferidos} kg al {col.gameObject.name}");
-                Debug.Log($"[Inventario] Estado jugador: {inventarioKilos} kg |" +
-                    $" {col.gameObject.name}: {inventario.kilosActuales}/{inventario.kilosMaximos} kg");
-
-                ActualizarTexto();
-                break;
-            }
-            else if (inventario != null && inventarioKilos == 0)
-            {
-                Debug.Log("[Inventario] El jugador no tiene kilos para transferir");
-            }
+            Debug.Log("[Inventario] El jugador no tiene kilos para transferir");
+            return;
         }
+
+        // Transferir todos los kilos del jugador al objeto inventario
+        int kilosTransferidos = inventario.RecibirKilos(inventarioKilos);
+        inventarioKilos -= kilosTransferidos;
+
+        Debug.Log($"[Inventario] Transferencia: +{kilosTransferidos} kg al {inventario.gameObject.name}");
+        Debug.Log($"[Inventario] Estado jugador: {inventarioKilos} kg |" +
+            $" {inventario.gameObject.name}: {inventario.kilosActuales}/{inventario.kilosMaximos} kg");
+
+        ActualizarTexto();
     }
 
     void SubirAlVehiculo(VehiculoConducible vehiculo, InventarioObjeto asiento)
@@ -327,51 +416,36 @@ public class ControlJugador : MonoBehaviour
         }
         else
         {
-            // Buscar y recoger inventario cercano
-            Collider[] objetosCercanos = Physics.OverlapSphere(transform.position, distanciaGolpe);
+            // Buscar el inventario más centrado en la dirección de la cámara
+            InventarioObjeto inventario = BuscarInventarioEnVision();
+            if (inventario == null)
+                return;
 
-            foreach (Collider col in objetosCercanos)
+            if (inventario.esVehiculo)
             {
-                if (!col.CompareTag("Inventario"))
-                    continue;
+                // Es un vehículo (tractor): montarse
+                VehiculoConducible vehiculo = inventario.GetComponentInParent<VehiculoConducible>();
 
-                InventarioObjeto inventario = col.GetComponent<InventarioObjeto>();
-                if (inventario == null)
-                    inventario = col.GetComponentInParent<InventarioObjeto>();
+                if (vehiculo != null)
+                    SubirAlVehiculo(vehiculo, inventario);
+            }
+            else
+            {
+                // Es un inventario normal - recogerlo
+                Transform t = inventario.transform;
+                t.SetParent(transform);
 
-                if (inventario != null)
-                {
-                    if (inventario.esVehiculo)
-                    {
-                        // Es un vehículo (tractor): montarse
-                        VehiculoConducible vehiculo = inventario.GetComponentInParent<VehiculoConducible>();
+                // Posicionar usando la configuración del objeto
+                t.localPosition = inventario.posicionEnMano;
+                t.localRotation = Quaternion.identity;
 
-                        if (vehiculo != null)
-                        {
-                            SubirAlVehiculo(vehiculo, inventario);
-                            break;
-                        }
-                    }
-                    else
-                    {
-                        // Es un inventario normal - recogerlo
-                        Transform t = inventario.transform;
-                        t.SetParent(transform);
+                // Desactivar physics
+                Rigidbody rbInv = inventario.GetComponent<Rigidbody>();
+                if (rbInv != null)
+                    rbInv.isKinematic = true;
 
-                        // Posicionar usando la configuración del objeto
-                        t.localPosition = inventario.posicionEnMano;
-                        t.localRotation = Quaternion.identity;
-
-                        // Desactivar physics
-                        Rigidbody rbInv = inventario.GetComponent<Rigidbody>();
-                        if (rbInv != null)
-                            rbInv.isKinematic = true;
-
-                        inventarioEquipado = inventario;
-                        Debug.Log($"[Inventario] Se recogió {inventario.gameObject.name}");
-                        break;
-                    }
-                }
+                inventarioEquipado = inventario;
+                Debug.Log($"[Inventario] Se recogió {inventario.gameObject.name}");
             }
         }
     }
