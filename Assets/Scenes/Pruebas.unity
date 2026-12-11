@@ -129,15 +129,23 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3574621491909615870, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
       propertyPath: m_Name
-      value: ObjetoInventario
+      value: Tractor
       objectReference: {fileID: 0}
     - target: {fileID: 5810186023237368314, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
       propertyPath: esVehiculo
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 5810186023237368314, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
+      propertyPath: posicionEnMano.y
+      value: 2.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5810186023237368314, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
+      propertyPath: posicionEnMano.z
+      value: -0.9
+      objectReference: {fileID: 0}
     - target: {fileID: 8621955380438783292, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -96.96068
+      value: -99.21
       objectReference: {fileID: 0}
     - target: {fileID: 8621955380438783292, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
       propertyPath: m_LocalPosition.y
@@ -145,7 +153,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8621955380438783292, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 66.56345
+      value: 83.42
       objectReference: {fileID: 0}
     - target: {fileID: 8621955380438783292, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
       propertyPath: m_LocalRotation.w
@@ -175,7 +183,8 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 2701850348154149586, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 8621955380438783292, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
@@ -183,8 +192,11 @@ PrefabInstance:
       addedObject: {fileID: 1401656637}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 3574621491909615870, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
-      insertIndex: -1
+      insertIndex: 2
       addedObject: {fileID: 1904509773}
+    - targetCorrespondingSourceObject: {fileID: 3574621491909615870, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1904509780}
   m_SourcePrefab: {fileID: 100100000, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
 --- !u!1001 &27828861
 PrefabInstance:
@@ -296,6 +308,7 @@ MonoBehaviour:
   deceleracion: 6
   fuerzaFreno: 15
   velocidadGiro: 90
+  velocidadParaGiroCompleto: 2
   distanciaBajada: 3.5
   frenteInvertido: 0
 --- !u!4 &79710843 stripped
@@ -705,13 +718,29 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: -4270539081151111010, guid: 45fa86a30eb50db419b8e872fdb68164, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -4270539081151111010, guid: 45fa86a30eb50db419b8e872fdb68164, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -4270539081151111010, guid: 45fa86a30eb50db419b8e872fdb68164, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -4270539081151111010, guid: 45fa86a30eb50db419b8e872fdb68164, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2865072913911577012, guid: 45fa86a30eb50db419b8e872fdb68164, type: 3}
       propertyPath: m_Name
       value: molino
       objectReference: {fileID: 0}
     - target: {fileID: 7440029920047593317, guid: 45fa86a30eb50db419b8e872fdb68164, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -77.26
+      value: -72.85
       objectReference: {fileID: 0}
     - target: {fileID: 7440029920047593317, guid: 45fa86a30eb50db419b8e872fdb68164, type: 3}
       propertyPath: m_LocalPosition.y
@@ -719,7 +748,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7440029920047593317, guid: 45fa86a30eb50db419b8e872fdb68164, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 94.3
+      value: 88.04
       objectReference: {fileID: 0}
     - target: {fileID: 7440029920047593317, guid: 45fa86a30eb50db419b8e872fdb68164, type: 3}
       propertyPath: m_LocalRotation.w
@@ -895,6 +924,7 @@ GameObject:
   - component: {fileID: 1066604194}
   - component: {fileID: 1066604193}
   - component: {fileID: 1066604192}
+  - component: {fileID: 1066604198}
   m_Layer: 0
   m_Name: Personaje
   m_TagString: Untagged
@@ -922,6 +952,10 @@ MonoBehaviour:
   distanciaGolpe: 5.5
   tiempoEntreGolpes: 2
   inventarioKilos: 0
+  capacidadBase: 100
+  bonusVelocidad: 0
+  bonusKilosPorGolpe: 0
+  bonusCapacidad: 0
   textoPantalla: {fileID: 1240837190}
   animador: {fileID: 27828862}
 --- !u!54 &1066604193
@@ -1048,6 +1082,44 @@ Transform:
   - {fileID: 1611127623}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1066604198
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1066604191}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ce36f4621a012e4b8ed39fce3f276b6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ArbolHabilidades
+  puntos: 0
+  teclaDarPuntos: 112
+  puntosPorPulsacion: 1
+  habilidades:
+  - nombre: Capacidad de inventario
+    tecla: 49
+    tipo: 0
+    valorPorNivel: 15
+    nivelMaximo: 3
+    coste: 1
+    nivel: 0
+  - nombre: Aceitunas por golpe
+    tecla: 50
+    tipo: 1
+    valorPorNivel: 1
+    nivelMaximo: 3
+    coste: 1
+    nivel: 0
+  - nombre: Velocidad de movimiento
+    tecla: 51
+    tipo: 2
+    valorPorNivel: 0.05
+    nivelMaximo: 3
+    coste: 1
+    nivel: 0
+  textoHabilidades: {fileID: 0}
 --- !u!1001 &1074815444
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1058,7 +1130,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3574621491909615870, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
       propertyPath: m_Name
-      value: Tractor
+      value: prisma_rojo
       objectReference: {fileID: 0}
     - target: {fileID: 5810186023237368314, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
       propertyPath: esVehiculo
@@ -1074,7 +1146,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8621955380438783292, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -96.83824
+      value: -93.57
       objectReference: {fileID: 0}
     - target: {fileID: 8621955380438783292, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
       propertyPath: m_LocalPosition.y
@@ -1082,7 +1154,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8621955380438783292, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 76.97332
+      value: 100.91
       objectReference: {fileID: 0}
     - target: {fileID: 8621955380438783292, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1581,13 +1653,34 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 4.059105, y: 4.999054, z: 7.528599}
-  m_Center: {x: -0.012851715, y: 2.4991565, z: 0.25660515}
+  m_Size: {x: 4, y: 5, z: 7.5}
+  m_Center: {x: 0, y: 2.5, z: 0.275}
 --- !u!4 &1904509777 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8621955380438783292, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
   m_PrefabInstance: {fileID: 20505136}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1904509780
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1904509772}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa4984ae6c4c4b2458bb7bd234adfa6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VehiculoConducible
+  velocidadMaxima: 6
+  velocidadMaximaAtras: 3
+  aceleracion: 4
+  deceleracion: 6
+  fuerzaFreno: 15
+  velocidadGiro: 90
+  velocidadParaGiroCompleto: 2
+  distanciaBajada: 2
+  frenteInvertido: 0
 --- !u!1001 &1957365878
 PrefabInstance:
   m_ObjectHideFlags: 0

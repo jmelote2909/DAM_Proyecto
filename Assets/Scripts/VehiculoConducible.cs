@@ -8,7 +8,8 @@ public class VehiculoConducible : MonoBehaviour
     public float aceleracion = 4f;      // Al avanzar con W o retroceder con S
     public float deceleracion = 6f;     // Al soltar W y S
     public float fuerzaFreno = 15f;     // S yendo hacia delante, W yendo hacia atrás
-    public float velocidadGiro = 90f;   // Grados por segundo con A / D
+    public float velocidadGiro = 90f;   // Grados por segundo con A / D (a velocidad de giro completa)
+    public float velocidadParaGiroCompleto = 2f; // Por debajo de esta velocidad el giro se reduce; parado no gira
 
     [Header("Bajada")]
     public float distanciaBajada = 2f;  // A qué distancia del centro aparece el jugador al bajar
@@ -51,41 +52,27 @@ public class VehiculoConducible : MonoBehaviour
             return;
 
         // velocidadActual: positiva hacia delante, negativa hacia atrás
-
-        // velocidad a la que se quiere llegar entre 6f (cuando se avanza) y
-        // -3f (cuando se retocede)
-        //inicia en parado. Si detecta que se pulsan teclas cambiara en el siguite bloque de condicionales
         float objetivo = 0f;
-
-        //acceleracion del tractor.
-        // deceleracion es la frenada natural por rozamiento
         float ritmo = deceleracion;
 
-        //si se pulsan los dos a la vez el vehiculo frena sin importar la direccion que se mueva
         if (acelerando && retrocediendo)
         {
             ritmo = fuerzaFreno; // Las dos teclas a la vez: frenar
         }
-        //si se esta pulsando solo la w
         else if (acelerando)
         {
-            // Si iba marcha atrás frena
             if (velocidadActual < 0f)
-                ritmo = fuerzaFreno; 
-            // Si no acelera
+                ritmo = fuerzaFreno; // Iba marcha atrás: W frena
             else
             {
                 objetivo = velocidadMaxima;
                 ritmo = aceleracion;
             }
         }
-        //si se esta pulsando solo la s
         else if (retrocediendo)
         {
-            // Si iba hacia delante frena
             if (velocidadActual > 0f)
-                ritmo = fuerzaFreno; 
-            // Si no acelera hacia atras
+                ritmo = fuerzaFreno; // Iba hacia delante: S frena
             else
             {
                 objetivo = -velocidadMaximaAtras;
@@ -93,12 +80,11 @@ public class VehiculoConducible : MonoBehaviour
             }
         }
 
-
-        //velocidad se calcula con la velocidad actual, el objetivo de velocidad y la aceleracion
         velocidadActual = Mathf.MoveTowards(velocidadActual, objetivo, ritmo * Time.fixedDeltaTime);
 
-        // Girar sobre el eje vertical
-        Quaternion rotacionGiro = Quaternion.Euler(0f, giro * velocidadGiro * Time.fixedDeltaTime, 0f);
+        // Girar sobre el eje vertical, solo si se mueve (parado = 0, a partir de cierta velocidad = 1)
+        float factorGiro = Mathf.Clamp01(Mathf.Abs(velocidadActual) / velocidadParaGiroCompleto);
+        Quaternion rotacionGiro = Quaternion.Euler(0f, giro * velocidadGiro * factorGiro * Time.fixedDeltaTime, 0f);
         rb.MoveRotation(rotacionGiro * rb.rotation);
         rb.angularVelocity = Vector3.zero; // Evita que siga girando tras un choque
 

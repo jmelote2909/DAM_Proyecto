@@ -14,6 +14,12 @@ public class ControlJugador : MonoBehaviour
     public float distanciaGolpe = 5.5f;
     public float tiempoEntreGolpes = 1.5f; // Duración de tu animación de golpe
     public int inventarioKilos = 0;
+    public int capacidadBase = 100; // Kilos que puede llevar el jugador sin mejoras
+
+    [Header("Bonus de habilidades (los rellenará el árbol de habilidades)")]
+    public float bonusVelocidad = 0f;    // 0.2 = +20% de velocidad al caminar y correr
+    public int bonusKilosPorGolpe = 0;   // Kilos extra por golpe
+    public int bonusCapacidad = 0;       // Kilos extra de capacidad del inventario
 
 
     [Header("Interfaz y Animaciones")]
@@ -29,6 +35,11 @@ public class ControlJugador : MonoBehaviour
     private InventarioObjeto inventarioEquipado = null; // Inventario que ha cogido el jugador (en la mano o el del vehículo)
     private VehiculoConducible vehiculoActual = null; // Vehículo en el que va montado
     private RigidbodyInterpolation interpolacionOriginal;
+
+    // Valores reales: base + bonus de habilidades
+    public int CapacidadMaxima => capacidadBase + bonusCapacidad;
+    public int KilosPorGolpeReal => kilosPorGolpe + bonusKilosPorGolpe;
+    public float MultiplicadorVelocidad => 1f + bonusVelocidad;
 
     void Start()
     {
@@ -67,7 +78,7 @@ public class ControlJugador : MonoBehaviour
         direccionMovimiento = (delante * movZ + derecha * movX).normalized;
 
         // Comprobar si mantenemos pulsado Left Shift
-        estaCorriendo = !estaGolpeando && Input.GetKey(KeyCode.LeftShift) 
+        estaCorriendo = !estaGolpeando && Input.GetKey(KeyCode.LeftShift)
             && direccionMovimiento.magnitude > 0.1f;
 
         // Girar el personaje hacia donde camina (bloqueado al golpear)
@@ -111,7 +122,7 @@ public class ControlJugador : MonoBehaviour
         // Enviar velocidad al Animator (0 = quieto/golpeando, 1 = caminar, 2 = correr)
         if (animador != null)
         {
-            float estadoVelocidad = 
+            float estadoVelocidad =
                 estaGolpeando ? 0f : (direccionMovimiento.magnitude > 0.1f ? (estaCorriendo ? 2f : 1f) : 0f);
             animador.SetFloat("Velocidad", estadoVelocidad);
         }
@@ -129,16 +140,25 @@ public class ControlJugador : MonoBehaviour
             return;
         }
 
-        float velActual = estaCorriendo ? velocidadCorrer : velocidadCaminar;
+        float velActual = (estaCorriendo ? velocidadCorrer : velocidadCaminar) * MultiplicadorVelocidad;
         rb.linearVelocity = new Vector3(
-            direccionMovimiento.x * velActual, 
-            rb.linearVelocity.y, 
+            direccionMovimiento.x * velActual,
+            rb.linearVelocity.y,
             direccionMovimiento.z * velActual
             );
     }
 
     void GolpearOlivo()
     {
+        // Sin espacio no se recoge nada (y no se le quita al árbol)
+        int espacioLibre = CapacidadMaxima - inventarioKilos;
+        if (espacioLibre <= 0)
+        {
+            Debug.Log("[Inventario] Inventario lleno");
+            ActualizarTexto();
+            return;
+        }
+
         //Debug.Log($"[GolpearOlivo] Buscando olivos a distancia {distanciaGolpe}");
         Collider[] objetosCercanos = Physics.OverlapSphere(transform.position, distanciaGolpe);
         //Debug.Log($"[GolpearOlivo] Encontrados {objetosCercanos.Length} objetos cercanos");
@@ -162,7 +182,7 @@ public class ControlJugador : MonoBehaviour
             if (olivo != null)
             {
                 //Debug.Log($"[GolpearOlivo] ¡Golpeando olivo: {olivo.nombreOlivo}!");
-                int recolectado = olivo.RecibirGolpe(kilosPorGolpe);
+                int recolectado = olivo.RecibirGolpe(Mathf.Min(KilosPorGolpeReal, espacioLibre));
                 inventarioKilos += recolectado;
                 ultimoOlivoGolpeado = olivo;
                 //Debug.Log($"[GolpearOlivo] Recolectados {recolectado} kilos. Total: {inventarioKilos} kg");
@@ -172,14 +192,15 @@ public class ControlJugador : MonoBehaviour
         }
     }
 
-    void ActualizarTexto()
+    public void ActualizarTexto()
     {
         if (textoPantalla == null) return;
 
-        string info = "Inventario: " + inventarioKilos + " kg de aceituna\n";
+        string info = "Inventario: " + inventarioKilos + " / " + CapacidadMaxima + " kg de aceituna"
+            + (inventarioKilos >= CapacidadMaxima ? " (LLENO)" : "") + "\n";
         if (ultimoOlivoGolpeado != null)
             info += ultimoOlivoGolpeado.nombreOlivo + ": " +
-                ultimoOlivoGolpeado.kilosActuales + " / " + 
+                ultimoOlivoGolpeado.kilosActuales + " / " +
                 ultimoOlivoGolpeado.kilosMaximos + " kg";
         else
             info += "Acércate a un olivo y haz Clic Izquierdo para varear";
@@ -355,24 +376,3 @@ public class ControlJugador : MonoBehaviour
         }
     }
 }
-
-
-// cunado se pulsa F mirando un objeto de inventario añadir el objeto a GameObject Inventario (hecho)
-// cuando se pulsa E con GameObjet inventario = null mirando a un GameObjet inventario, se
-//              pasa el inventario de int inventarioKilos a GameObjet inventario (hecho)
-
-// cuando se pulsa E mirando a un arbol sin GameObjet inventario se
-//              añaden a int inventarioKilos y se eliminan de el arbol
-//
-
-
-// Siguiente semana
-
-// (cambio)cuando se pulsa E mirando un monton de aceitunas sin GameObjet inventario se
-//              añaden a int inventarioKilos y se eliminan de el arbol
-
-// cuando se pulsa E mirando un monton de aceitunas con un GameObjet inventario --> EsVehiculo = true
-// que las aceitunas se añadan al GameObject directamente
-
-// hay que cambiar para que unity devuelva objetos que esten un angulo de vision del juagdor
-// para que no coja todo lo que hay a su alrrededor y se tenga que apuntar con la camara
