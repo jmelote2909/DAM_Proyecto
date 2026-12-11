@@ -1731,13 +1731,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa4984ae6c4c4b2458bb7bd234adfa6e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VehiculoConducible
-  velocidadMaxima: 6
-  velocidadMaximaAtras: 3
+  velocidadMaxima: 10
+  velocidadMaximaAtras: 4
   aceleracion: 4
   deceleracion: 6
   fuerzaFreno: 15
-  velocidadGiro: 90
-  velocidadParaGiroCompleto: 2
+  velocidadGiro: 50
+  velocidadParaGiroCompleto: 3
   distanciaBajada: 2
   frenteInvertido: 0
 --- !u!1001 &1957365878
