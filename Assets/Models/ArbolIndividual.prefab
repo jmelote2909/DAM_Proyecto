@@ -55,6 +55,12 @@ MonoBehaviour:
   kilosMaximos: 100
   kilosActuales: 100
   objetoAceitunas: {fileID: 0}
+  recargaActiva: 1
+  soloRecargarSiEstaVacio: 1
+  retrasoAntesDeRecargar: 60
+  recargaCompletaDeGolpe: 1
+  kilosPorTick: 10
+  intervaloRecarga: 10
   ensanchamiento: 1.07
   aplastamiento: 0.95
   duracionRebote: 0.15
@@ -73,14 +79,14 @@ CapsuleCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.5
-  m_Height: 1
+  m_Radius: 1.2
+  m_Height: 4
   m_Direction: 1
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Center: {x: 0, y: 2, z: 0}
 --- !u!1001 &192435618132116840
 PrefabInstance:
   m_ObjectHideFlags: 0

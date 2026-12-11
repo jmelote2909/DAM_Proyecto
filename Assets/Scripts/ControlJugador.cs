@@ -30,6 +30,24 @@ public class ControlJugador : MonoBehaviour
     private VehiculoConducible vehiculoActual = null; // Vehículo en el que va montado
     private RigidbodyInterpolation interpolacionOriginal;
 
+    void OnEnable()
+    {
+        Olivo.OnOlivoActualizado += AlActualizarOlivo;
+    }
+
+    void OnDisable()
+    {
+        Olivo.OnOlivoActualizado -= AlActualizarOlivo;
+    }
+
+    void AlActualizarOlivo(Olivo olivo)
+    {
+        if (olivo == ultimoOlivoGolpeado)
+        {
+            ActualizarTexto();
+        }
+    }
+
     void Start()
     {
         rb = GetComponent<Rigidbody>();
