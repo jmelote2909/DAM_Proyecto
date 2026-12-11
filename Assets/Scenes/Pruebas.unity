@@ -950,6 +950,8 @@ MonoBehaviour:
   camaraTransform: {fileID: 1611127623}
   kilosPorGolpe: 14
   distanciaGolpe: 5.5
+  anguloVision: 45
+  mostrarGuiaVision: 1
   tiempoEntreGolpes: 2
   inventarioKilos: 0
   capacidadBase: 100
@@ -1629,6 +1631,63 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
+--- !u!1001 &1878776183
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 5320324187109441470, guid: cb7a45632176c7d49a7ba295b8f48901, type: 3}
+      propertyPath: m_Name
+      value: ArbolIndividual 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5877814663060564831, guid: cb7a45632176c7d49a7ba295b8f48901, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -111.14
+      objectReference: {fileID: 0}
+    - target: {fileID: 5877814663060564831, guid: cb7a45632176c7d49a7ba295b8f48901, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.0000007193328
+      objectReference: {fileID: 0}
+    - target: {fileID: 5877814663060564831, guid: cb7a45632176c7d49a7ba295b8f48901, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 77.29
+      objectReference: {fileID: 0}
+    - target: {fileID: 5877814663060564831, guid: cb7a45632176c7d49a7ba295b8f48901, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5877814663060564831, guid: cb7a45632176c7d49a7ba295b8f48901, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5877814663060564831, guid: cb7a45632176c7d49a7ba295b8f48901, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5877814663060564831, guid: cb7a45632176c7d49a7ba295b8f48901, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5877814663060564831, guid: cb7a45632176c7d49a7ba295b8f48901, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5877814663060564831, guid: cb7a45632176c7d49a7ba295b8f48901, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5877814663060564831, guid: cb7a45632176c7d49a7ba295b8f48901, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: cb7a45632176c7d49a7ba295b8f48901, type: 3}
 --- !u!1 &1904509772 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 3574621491909615870, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
@@ -1766,6 +1825,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Carretilla
       objectReference: {fileID: 0}
+    - target: {fileID: 3574621491909615870, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
+      propertyPath: m_TagString
+      value: Inventario
+      objectReference: {fileID: 0}
+    - target: {fileID: 5810186023237368314, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
+      propertyPath: esVehiculo
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5810186023237368314, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
       propertyPath: posicionEnMano.z
       value: 2.5
@@ -1776,7 +1843,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8621955380438783292, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -109.87
+      value: -92.26
       objectReference: {fileID: 0}
     - target: {fileID: 8621955380438783292, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
       propertyPath: m_LocalPosition.y
@@ -1784,7 +1851,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8621955380438783292, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 77.77
+      value: 74.38
       objectReference: {fileID: 0}
     - target: {fileID: 8621955380438783292, guid: e71ecdcc49c4a1447983180ce9415f64, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1830,6 +1897,7 @@ SceneRoots:
   - {fileID: 329129647}
   - {fileID: 1618706429}
   - {fileID: 384710535}
+  - {fileID: 1878776183}
   - {fileID: 464917876}
   - {fileID: 1066604197}
   - {fileID: 6655650316525231923}
