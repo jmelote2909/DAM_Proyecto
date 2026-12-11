@@ -82,8 +82,9 @@ public class VehiculoConducible : MonoBehaviour
 
         velocidadActual = Mathf.MoveTowards(velocidadActual, objetivo, ritmo * Time.fixedDeltaTime);
 
-        // Girar sobre el eje vertical, solo si se mueve (parado = 0, a partir de cierta velocidad = 1)
-        float factorGiro = Mathf.Clamp01(Mathf.Abs(velocidadActual) / velocidadParaGiroCompleto);
+        // Girar sobre el eje vertical, solo si se mueve (parado = 0, a partir de cierta velocidad = 1).
+        // Marcha atrás el factor es negativo: el giro se invierte, como en un vehículo real.
+        float factorGiro = Mathf.Clamp(velocidadActual / velocidadParaGiroCompleto, -1f, 1f);
         Quaternion rotacionGiro = Quaternion.Euler(0f, giro * velocidadGiro * factorGiro * Time.fixedDeltaTime, 0f);
         rb.MoveRotation(rotacionGiro * rb.rotation);
         rb.angularVelocity = Vector3.zero; // Evita que siga girando tras un choque
