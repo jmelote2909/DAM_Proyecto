@@ -57,7 +57,7 @@ MonoBehaviour:
   objetoAceitunas: {fileID: 0}
   recargaActiva: 1
   soloRecargarSiEstaVacio: 1
-  retrasoAntesDeRecargar: 60
+  retrasoAntesDeRecargar: 5
   recargaCompletaDeGolpe: 1
   kilosPorTick: 10
   intervaloRecarga: 10
