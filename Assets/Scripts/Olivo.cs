@@ -13,6 +13,15 @@ public class Olivo : MonoBehaviour
     [Header("Malla de Aceitunas")]
     public GameObject objetoAceitunas;
 
+    [Header("Fardos")]
+    public int kilosEnFardo = 0;
+    public int kilosMaximosFardo = 100;
+    public GameObject fardoVacio;
+    public GameObject fardo25;
+    public GameObject fardo50;
+    public GameObject fardo75;
+    public GameObject fardo100;
+
     [Header("Recarga de Aceitunas")]
     public bool recargaActiva = true;
     public bool soloRecargarSiEstaVacio = true;
@@ -65,6 +74,9 @@ public class Olivo : MonoBehaviour
         {
             objetoAceitunas.SetActive(kilosActuales > 0);
         }
+
+        BuscarFardos();
+        ActualizarFardos();
         ComprobarInicioRecarga();
     }
 
@@ -80,8 +92,12 @@ public class Olivo : MonoBehaviour
 
         int kilosRecogidos = Mathf.Min(potenciaGolpe, kilosActuales);
         kilosActuales -= kilosRecogidos;
+        kilosEnFardo = kilosMaximosFardo > 0
+            ? Mathf.Min(kilosMaximosFardo, kilosEnFardo + kilosRecogidos)
+            : kilosEnFardo + kilosRecogidos;
 
         ActualizarVisualAceitunas();
+        ActualizarFardos();
         ComprobarInicioRecarga();
         OnOlivoActualizado?.Invoke(this);
 
@@ -98,7 +114,78 @@ public class Olivo : MonoBehaviour
 
         kilosActuales = kilosMaximos;
         ActualizarVisualAceitunas();
+        ActualizarFardos();
         OnOlivoActualizado?.Invoke(this);
+    }
+
+    void BuscarFardos()
+    {
+        if (fardoVacio == null) fardoVacio = BuscarHijoPorNombre("fardo_vacio");
+        if (fardo25 == null) fardo25 = BuscarHijoPorNombre("fardo_25");
+        if (fardo50 == null) fardo50 = BuscarHijoPorNombre("fardo_50");
+        if (fardo75 == null) fardo75 = BuscarHijoPorNombre("fardo_75");
+        if (fardo100 == null) fardo100 = BuscarHijoPorNombre("fardo_100");
+    }
+
+    GameObject BuscarHijoPorNombre(string nombre)
+    {
+        Transform hijo = transform.Find(nombre);
+        return hijo != null ? hijo.gameObject : null;
+    }
+
+    public int RecogerDelFardo(int cantidadMaxima)
+    {
+        if (kilosEnFardo <= 0 || cantidadMaxima <= 0)
+        {
+            return 0;
+        }
+
+        int kilosRecogidos = Mathf.Min(cantidadMaxima, kilosEnFardo);
+        kilosEnFardo -= kilosRecogidos;
+        ActualizarFardos();
+        return kilosRecogidos;
+    }
+
+    void ActualizarFardos()
+    {
+        float porcentajeFardo = kilosMaximosFardo > 0
+            ? ((float)kilosEnFardo / kilosMaximosFardo) * 100f
+            : 0f;
+
+        GameObject fardoActivo;
+        if (kilosEnFardo <= 0)
+        {
+            fardoActivo = fardoVacio;
+        }
+        else if (porcentajeFardo >= 100f)
+        {
+            fardoActivo = fardo100;
+        }
+        else if (porcentajeFardo >= 75f)
+        {
+            fardoActivo = fardo75;
+        }
+        else if (porcentajeFardo >= 50f)
+        {
+            fardoActivo = fardo50;
+        }
+        else if (porcentajeFardo >= 25f)
+        {
+            fardoActivo = fardo25;
+        }
+        else
+        {
+            fardoActivo = fardoVacio;
+        }
+
+        GameObject[] fardos = { fardoVacio, fardo25, fardo50, fardo75, fardo100 };
+        foreach (GameObject fardo in fardos)
+        {
+            if (fardo != null)
+            {
+                fardo.SetActive(fardo == fardoActivo);
+            }
+        }
     }
 
     void ActualizarVisualAceitunas()
@@ -146,6 +233,7 @@ public class Olivo : MonoBehaviour
         {
             kilosActuales = kilosMaximos;
             ActualizarVisualAceitunas();
+            ActualizarFardos();
             OnOlivoActualizado?.Invoke(this);
         }
         else
@@ -154,6 +242,7 @@ public class Olivo : MonoBehaviour
             {
                 kilosActuales = Mathf.Min(kilosMaximos, kilosActuales + Mathf.Max(1, kilosPorTick));
                 ActualizarVisualAceitunas();
+                ActualizarFardos();
                 OnOlivoActualizado?.Invoke(this);
 
                 if (kilosActuales < kilosMaximos)

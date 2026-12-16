@@ -152,15 +152,6 @@ public class ControlJugador : MonoBehaviour
 
     void GolpearOlivo()
     {
-        // Sin espacio no se recoge nada (y no se le quita al árbol)
-        int espacioLibre = CapacidadMaxima - inventarioKilos;
-        if (espacioLibre <= 0)
-        {
-            Debug.Log("[Inventario] Inventario lleno");
-            ActualizarTexto();
-            return;
-        }
-
         // Buscar el olivo más centrado en la dirección de la cámara
         Olivo mejorOlivo = null;
         float mejorAngulo = float.MaxValue;
@@ -188,8 +179,7 @@ public class ControlJugador : MonoBehaviour
 
         if (mejorOlivo != null)
         {
-            int recolectado = mejorOlivo.RecibirGolpe(Mathf.Min(KilosPorGolpeReal, espacioLibre));
-            inventarioKilos += recolectado;
+            mejorOlivo.RecibirGolpe(KilosPorGolpeReal);
             ultimoOlivoGolpeado = mejorOlivo;
             ActualizarTexto();
         }
