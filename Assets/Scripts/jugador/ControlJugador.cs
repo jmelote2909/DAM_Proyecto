@@ -18,6 +18,9 @@ public class ControlJugador : MonoBehaviour
     public int inventarioKilos = 0;
     public int capacidadBase = 100; // Kilos que puede llevar el jugador sin mejoras
 
+    [Header("Dinero")]
+    public int dinero = 0;
+
     [Header("Bonus de habilidades (los rellenará el árbol de habilidades)")]
     public float bonusVelocidad = 0f;    // 0.2 = +20% de velocidad al caminar y correr
     public int bonusKilosPorGolpe = 0;   // Kilos extra por golpe
@@ -37,6 +40,21 @@ public class ControlJugador : MonoBehaviour
     private InventarioObjeto inventarioEquipado = null; // Inventario que ha cogido el jugador (en la mano o el del vehículo)
     private VehiculoConducible vehiculoActual = null; // Vehículo en el que va montado
     private RigidbodyInterpolation interpolacionOriginal;
+
+    public void GanarDinero(int cantidad)
+    {
+        dinero += cantidad;
+    }
+
+    // Devuelve false (y no cobra nada) si no hay suficiente dinero
+    public bool GastarDinero(int cantidad)
+    {
+        if (dinero < cantidad)
+            return false;
+
+        dinero -= cantidad;
+        return true;
+    }
 
     // Valores reales: base + bonus de habilidades
     public int CapacidadMaxima => capacidadBase + bonusCapacidad;
@@ -107,11 +125,11 @@ public class ControlJugador : MonoBehaviour
             GolpearOlivo();
         }
 
-        // Transferir inventario con E
+        // Recoger aceitunas del suelo / pasar kilos a un inventario con E
         if (!estaGolpeando && Input.GetKeyDown(KeyCode.E))
         {
             Debug.Log("Se ha pulsado E");
-            TransferirInventario();
+            InteractuarConE();
         }
 
         // Recoger/Soltar inventario con F
@@ -152,14 +170,28 @@ public class ControlJugador : MonoBehaviour
 
     void GolpearOlivo()
     {
-        // Buscar el olivo más centrado en la dirección de la cámara
-        Olivo mejorOlivo = null;
-        float mejorAngulo = float.MaxValue;
+        // El olivo más centrado en la dirección de la cámara
+        Olivo olivo = BuscarOlivoEnVision(false, out float angulo);
+        if (olivo == null)
+            return;
+
+        // Las aceitunas caen al suelo (fardo del olivo). Se recogen después con E.
+        int caidas = olivo.RecibirGolpe(KilosPorGolpeReal);
+        ultimoOlivoGolpeado = olivo;
+        Debug.Log($"[Olivo] Golpe a {olivo.nombreOlivo}: {caidas} kg al suelo (en el suelo: {olivo.kilosEnFardo} kg)");
+        ActualizarTexto();
+    }
+
+    // Olivo (tag "Arbol") más centrado en la dirección de la cámara, o null.
+    // soloConFardo: solo cuenta si tiene aceitunas en el suelo para recoger.
+    Olivo BuscarOlivoEnVision(bool soloConFardo, out float mejorAngulo)
+    {
+        Olivo mejor = null;
+        mejorAngulo = float.MaxValue;
 
         Collider[] objetosCercanos = Physics.OverlapSphere(transform.position, distanciaGolpe);
         foreach (Collider col in objetosCercanos)
         {
-            // Solo procesar objetos con tag "Arbol"
             if (!col.CompareTag("Arbol"))
                 continue;
 
@@ -170,19 +202,17 @@ public class ControlJugador : MonoBehaviour
             if (olivo == null)
                 continue;
 
+            if (soloConFardo && olivo.kilosEnFardo <= 0)
+                continue;
+
             if (EstaEnVision(col, out float angulo) && angulo < mejorAngulo)
             {
                 mejorAngulo = angulo;
-                mejorOlivo = olivo;
+                mejor = olivo;
             }
         }
 
-        if (mejorOlivo != null)
-        {
-            mejorOlivo.RecibirGolpe(KilosPorGolpeReal);
-            ultimoOlivoGolpeado = mejorOlivo;
-            ActualizarTexto();
-        }
+        return mejor;
     }
 
     // Dirección horizontal hacia donde mira la cámara
@@ -258,8 +288,13 @@ public class ControlJugador : MonoBehaviour
     // Objeto con tag "Inventario" más centrado en la dirección de la cámara (o null)
     InventarioObjeto BuscarInventarioEnVision()
     {
+        return BuscarInventarioEnVision(out float angulo);
+    }
+
+    InventarioObjeto BuscarInventarioEnVision(out float mejorAngulo)
+    {
         InventarioObjeto mejor = null;
-        float mejorAngulo = float.MaxValue;
+        mejorAngulo = float.MaxValue;
 
         Collider[] objetosCercanos = Physics.OverlapSphere(transform.position, distanciaGolpe);
         foreach (Collider col in objetosCercanos)
@@ -290,9 +325,13 @@ public class ControlJugador : MonoBehaviour
         string info = "Inventario: " + inventarioKilos + " / " + CapacidadMaxima + " kg de aceituna"
             + (inventarioKilos >= CapacidadMaxima ? " (LLENO)" : "") + "\n";
         if (ultimoOlivoGolpeado != null)
+        {
             info += ultimoOlivoGolpeado.nombreOlivo + ": " +
                 ultimoOlivoGolpeado.kilosActuales + " / " +
                 ultimoOlivoGolpeado.kilosMaximos + " kg";
+            if (ultimoOlivoGolpeado.kilosEnFardo > 0)
+                info += "  ·  En el suelo: " + ultimoOlivoGolpeado.kilosEnFardo + " kg (E para recoger)";
+        }
         else
             info += "Acércate a un olivo y haz Clic Izquierdo para varear";
 
@@ -313,19 +352,48 @@ public class ControlJugador : MonoBehaviour
         }
     }
 
-    void TransferirInventario()
+    // E: recoge las aceitunas del suelo del olivo que miras, o pasa tus kilos al inventario que miras.
+    // Si hay las dos cosas a la vista, gana la que esté más centrada en la cámara.
+    void InteractuarConE()
     {
-        InventarioObjeto inventario = BuscarInventarioEnVision();
-        if (inventario == null)
-            return;
+        int espacioLibre = CapacidadMaxima - inventarioKilos;
 
-        if (inventarioKilos <= 0)
+        float angOlivo = float.MaxValue;
+        float angInventario = float.MaxValue;
+
+        // Solo cuenta recoger si te cabe algo, y solo cuenta transferir si llevas algo
+        Olivo olivo = espacioLibre > 0 ? BuscarOlivoEnVision(true, out angOlivo) : null;
+        InventarioObjeto inventario = inventarioKilos > 0 ? BuscarInventarioEnVision(out angInventario) : null;
+
+        if (olivo == null && inventario == null)
         {
-            Debug.Log("[Inventario] El jugador no tiene kilos para transferir");
+            if (espacioLibre <= 0)
+                Debug.Log("[Inventario] Inventario lleno");
             return;
         }
 
-        // Transferir todos los kilos del jugador al objeto inventario
+        if (olivo != null && (inventario == null || angOlivo <= angInventario))
+            RecogerDelSuelo(olivo, espacioLibre);
+        else
+            TransferirInventario(inventario);
+    }
+
+    // Recoge del suelo (fardo) del olivo todas las aceitunas que caben en el inventario
+    void RecogerDelSuelo(Olivo olivo, int espacioLibre)
+    {
+        int recogidos = olivo.RecogerDelFardo(espacioLibre);
+        inventarioKilos += recogidos;
+        ultimoOlivoGolpeado = olivo;
+
+        Debug.Log($"[Inventario] Recogidos {recogidos} kg del suelo de {olivo.nombreOlivo}. " +
+            $"Jugador: {inventarioKilos}/{CapacidadMaxima} kg | En el suelo: {olivo.kilosEnFardo} kg");
+
+        ActualizarTexto();
+    }
+
+    // Pasa todos los kilos del jugador al objeto inventario
+    void TransferirInventario(InventarioObjeto inventario)
+    {
         int kilosTransferidos = inventario.RecibirKilos(inventarioKilos);
         inventarioKilos -= kilosTransferidos;
 

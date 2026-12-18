@@ -14,9 +14,8 @@ public class HUDController : MonoBehaviour
     public TMP_Text textoCarga;
     public RectTransform rellenoCarga;
 
-    [Header("Dinero (todavía no existe en el juego)")]
+    [Header("Dinero")]
     public TMP_Text textoDinero;
-    public int dinero = 450;
 
     [Header("Cuadrilla (todavía no existe en el juego)")]
     public TMP_Text textoCuadrilla;
@@ -58,9 +57,9 @@ public class HUDController : MonoBehaviour
             Llenar(rellenoCarga, capacidad > 0 ? (float)kilos / capacidad : 0f);
         }
 
-        if (dinero != euros)
+        if (jugador != null && jugador.dinero != euros)
         {
-            euros = dinero;
+            euros = jugador.dinero;
             textoDinero.text = $"{euros} €";
         }
 
